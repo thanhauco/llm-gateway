@@ -1,0 +1,6 @@
+port: "8080"
+providers:
+  - name: openai
+    type: openai
+    api_key: ${OPENAI_KEY}
+    url: https://api.openai.com/v1
