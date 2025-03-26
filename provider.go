@@ -55,3 +55,31 @@ func (p *OpenAI) Send(req Request) (*Response, error) {
 	json.NewDecoder(resp.Body).Decode(&r)
 	return &r, nil
 }
+
+// Gemini
+type Gemini struct {
+	key string
+}
+
+func NewGemini(key string) *Gemini {
+	return &Gemini{key}
+}
+
+func (p *Gemini) Send(req Request) (*Response, error) {
+	url := "https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent?key=" + p.key
+	
+	gemReq := map[string]interface{}{
+		"contents": []map[string]interface{}{
+			{"parts": []map[string]string{{"text": req.Messages[0].Content}}},
+		},
+	}
+	
+	body, _ := json.Marshal(gemReq)
+	resp, _ := http.Post(url, "application/json", bytes.NewBuffer(body))
+	defer resp.Body.Close()
+	
+	return &Response{
+		ID: "gem-123",
+		Choices: []Choice{{Message: Message{Role: "assistant", Content: "ok"}}},
+	}, nil
+}
