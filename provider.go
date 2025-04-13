@@ -83,3 +83,34 @@ func (p *Gemini) Send(req Request) (*Response, error) {
 		Choices: []Choice{{Message: Message{Role: "assistant", Content: "ok"}}},
 	}, nil
 }
+
+// Anthropic
+type Anthropic struct {
+	key string
+}
+
+func NewAnthropic(key string) *Anthropic {
+	return &Anthropic{key}
+}
+
+func (p *Anthropic) Send(req Request) (*Response, error) {
+	anthReq := map[string]interface{}{
+		"model":      req.Model,
+		"max_tokens": 1024,
+		"messages":   req.Messages,
+	}
+	
+	body, _ := json.Marshal(anthReq)
+	httpReq, _ := http.NewRequest("POST", "https://api.anthropic.com/v1/messages", bytes.NewBuffer(body))
+	httpReq.Header.Set("x-api-key", p.key)
+	httpReq.Header.Set("anthropic-version", "2023-06-01")
+	httpReq.Header.Set("Content-Type", "application/json")
+	
+	resp, _ := http.DefaultClient.Do(httpReq)
+	defer resp.Body.Close()
+	
+	return &Response{
+		ID: "anth-456",
+		Choices: []Choice{{Message: Message{Role: "assistant", Content: "done"}}},
+	}, nil
+}
