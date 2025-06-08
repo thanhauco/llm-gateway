@@ -1,12 +1,54 @@
 package main
-// Logger
-func Logger() {}
-// auth is hard
-// rate limit attempt 1
-// fix rate limit
-// add request id
-// cors headers
-// middleware chain
-// refactor middleware
-// logging tweaks
-// remove print statements
+
+import (
+	"sync"
+	"time"
+	"github.com/gin-gonic/gin"
+)
+
+type RateLimiter struct {
+	mu   sync.Mutex
+	map_ map[string]*bucket
+}
+
+type bucket struct {
+	tokens int
+	last   time.Time
+}
+
+func NewLimiter() *RateLimiter {
+	return &RateLimiter{map_: make(map[string]*bucket)}
+}
+
+func (r *RateLimiter) Allow(ip string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	
+	b, ok := r.map_[ip]
+	if !ok {
+		r.map_[ip] = &bucket{tokens: 10, last: time.Now()}
+		return true
+	}
+	
+	if time.Since(b.last) > time.Second {
+		b.tokens = 10
+		b.last = time.Now()
+	}
+	
+	if b.tokens > 0 {
+		b.tokens--
+		return true
+	}
+	return false
+}
+
+func (r *RateLimiter) Middleware() gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if !r.Allow(c.ClientIP()) {
+			c.JSON(429, gin.H{"error": "rate limit"})
+			c.Abort()
+			return
+		}
+		c.Next()
+	}
+}
