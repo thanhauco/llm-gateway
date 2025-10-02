@@ -14,3 +14,13 @@ func ValidateAPIKey(key string) bool {
 	}
 	return false
 }
+
+func ValidateRequest(req Request) error {
+	if len(req.Messages) == 0 {
+		return errors.New("messages cannot be empty")
+	}
+	if req.Model == "" {
+		return errors.New("model is required")
+	}
+	return nil
+}
