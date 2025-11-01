@@ -1,7 +1,5 @@
 package main
 
-import "container/heap"
-
 type PriorityQueue []*Item
 
 type Item struct {

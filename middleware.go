@@ -1,8 +1,11 @@
 package main
 
 import (
+	"context"
+	"log"
 	"sync"
 	"time"
+
 	"github.com/gin-gonic/gin"
 )
 
@@ -23,18 +26,18 @@ func NewLimiter() *RateLimiter {
 func (r *RateLimiter) Allow(ip string) bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	
+
 	b, ok := r.map_[ip]
 	if !ok {
 		r.map_[ip] = &bucket{tokens: 10, last: time.Now()}
 		return true
 	}
-	
+
 	if time.Since(b.last) > time.Second {
 		b.tokens = 10
 		b.last = time.Now()
 	}
-	
+
 	if b.tokens > 0 {
 		b.tokens--
 		return true

@@ -1,6 +1,9 @@
 package main
 
-import "strings"
+import (
+	"errors"
+	"strings"
+)
 
 func ValidateAPIKey(key string) bool {
 	if key == "" {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"sync"
 	"time"
 )
@@ -23,11 +24,11 @@ func (cb *CircuitBreaker) Call(fn func() error) error {
 		return ErrCircuitOpen
 	}
 	cb.mu.Unlock()
-	
+
 	err := fn()
 	cb.mu.Lock()
 	defer cb.mu.Unlock()
-	
+
 	if err != nil {
 		cb.failures++
 		cb.lastFailure = time.Now()
